@@ -42,9 +42,9 @@ def _build_runtime_corpus() -> tuple[dict[str, str], list[DocumentChunk], dict[s
             chunks = chunker.chunk(raw_doc)
             for c in chunks:
                 assert "\ufffd" not in c.content, f"U+FFFD found in chunk of {corpus_doc_id}"
-                assert (
-                    content[c.start_char : c.end_char] == c.content
-                ), f"Offset mismatch in {corpus_doc_id} chunk {c.chunk_index}"
+                assert content[c.start_char : c.end_char] == c.content, (
+                    f"Offset mismatch in {corpus_doc_id} chunk {c.chunk_index}"
+                )
                 runtime_chunks.append(c)
                 chunk_to_corpus_doc[c.chunk_id] = corpus_doc_id
 

@@ -76,7 +76,9 @@ class FixedTokenChunker(BaseChunker):
                         and char_offsets[adj_end_idx] == char_offsets[adj_end_idx - 1]
                     ):
                         adj_end_idx += 1
-                    rel_end = char_offsets[adj_end_idx] if adj_end_idx < total_tokens else len(content)
+                    rel_end = (
+                        char_offsets[adj_end_idx] if adj_end_idx < total_tokens else len(content)
+                    )
 
                 raw_slice = content[rel_start:rel_end]
                 l_trim = len(raw_slice) - len(raw_slice.lstrip())
