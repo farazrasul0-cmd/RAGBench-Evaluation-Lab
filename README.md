@@ -52,20 +52,32 @@ RAGBench-Evaluation-Lab
 
 ---
 
-## Experimental Baseline & Reference Findings
+## Experimental Baseline & Corrected RQ3 Findings
 
-In the pre-registered reference study, RAGBench evaluated cross-lingual transfer between English and Bengali across $N=25$ matched bilingual information units (12 factorial conditions) using `BAAI/bge-m3` (1024-d, cosine similarity, fixed 200/20 chunking, $K=5$).
+In the controlled RQ3 study, RAGBench evaluates cross-lingual transfer between English and Bengali across $N=25$ matched bilingual information units (50 parallel documents, 100 queries, 12 factorial conditions) using `BAAI/bge-m3` (revision `5617a9f61b028005a4858fdac845db406aefb181`, 1024-d, cosine similarity, fixed `cl100k_base` 200/20 chunking, $K=5$, RRF $k=60$).
 
-Hypothesis testing applied two-sided Wilcoxon signed-rank tests ($W, p_W$) as the primary non-parametric criterion, two-sided paired Student's $t$-tests ($t, p_t$), and Step-Down Holm-Bonferroni correction ($m=4$):
+> **Correction Note (`fix/p0-gold-label-isolation`):** Earlier artifacts under `data/experiments/g_multilingual_replication_bundle/` were affected by a ground-truth resolver fallback bug (P0) that inflated Bengali-target gold chunk sets across unrelated documents. The table below reports the **corrected** rerun (`data/experiments/rq3_bge_m3_corrected/`) on primary chunk-level `Recall@5` and post-hoc document-level `Doc-MRR@5` using two-sided Wilcoxon signed-rank tests with Holm-Bonferroni correction ($m=4$):
 
-| Hypothesis | Description | Empirical $\bar{\Delta}$ | Cohen's $d_z$ | Approved Verdict |
-| :--- | :--- | :---: | :---: | :--- |
-| **H1** | Dense cross-lingual penalty for EN $\to$ BN | **+0.8613** | **+7.45** | **Supported** ($p < 0.001$, large penalty) |
-| **H2** | Dense cross-lingual penalty for BN $\to$ EN | **-0.8382** | **-7.11** | **Not Supported** (Retrieval gain observed) |
-| **H3** | Hybrid RRF attenuates EN $\to$ BN penalty | **-0.0989** | **-2.01** | **Not Supported** (Hybrid exacerbated penalty, $p < 0.001$) |
-| **H4** | Hybrid RRF attenuates BN $\to$ EN penalty | **-0.7981** | **-1.75** | **Not Supported** (Hybrid attenuated less than dense, $p < 0.001$) |
+| Hypothesis | Description | Metric | Mean $\bar{\Delta}$ | Cohen's $d_z$ | $p_{\text{Holm}}$ | Verdict |
+| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
+| **H1** | Dense cross-lingual penalty for EN $\to$ BN | `recall@5` (primary) | **+0.0400** | **+0.29** | `0.3458` | **Not Supported** |
+| **H2** | Dense cross-lingual penalty for BN $\to$ EN | `recall@5` (primary) | **-0.0600** | **-0.36** | `0.2978` | **Not Supported** |
+| **H3** | Hybrid RRF attenuates EN $\to$ BN penalty | `recall@5` (primary) | **-0.8200** | **-2.88** | `3.2e-5` | **Not Supported** (Hybrid exacerbates) |
+| **H4** | Hybrid RRF attenuates BN $\to$ EN penalty | `recall@5` (primary) | **-0.7800** | **-1.90** | `7.2e-5` | **Not Supported** (Hybrid exacerbates) |
+| **H1 (post hoc)** | Dense cross-lingual ranking penalty EN $\to$ BN | `doc_mrr@5` | **+0.5267** | **+8.45** | `1.2e-5` | **Supported** |
+| **H2 (post hoc)** | Dense cross-lingual ranking penalty BN $\to$ EN | `doc_mrr@5` | **+0.3400** | **+0.75** | `0.0037` | **Supported** |
 
-Cryptographic digests for all raw observations and statistical files are listed in [`docs/ARTIFACT_HASHES.md`](./docs/ARTIFACT_HASHES.md).
+To reproduce the corrected RQ3 run and unit tests locally:
+
+```bash
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -e "backend[dev]" sentence-transformers
+pytest -q -m "not slow" backend/tests/unit
+python scripts/run_rq3_multilingual.py
+```
+
+Cryptographic digests for the corrected bundle are listed in `data/experiments/rq3_bge_m3_corrected/hashes.json`.
 
 ---
 
