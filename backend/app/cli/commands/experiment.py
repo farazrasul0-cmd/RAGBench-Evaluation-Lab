@@ -213,16 +213,19 @@ def run_command(
             corpus_chunks: list[DocumentChunk] = []
             for d in docs:
                 for c in d.chunks:
+                    chunk_meta = dict(c.metadata_json or {})
+                    chunk_meta.setdefault("filename", d.filename)
                     corpus_chunks.append(
                         DocumentChunk.create(
                             doc_id=d.id,
                             chunk_index=c.chunk_index,
                             content=c.content,
                             token_count=c.token_count,
-                            start_char=0,
-                            end_char=len(c.content),
+                            start_char=c.start_char,
+                            end_char=c.end_char,
                             strategy=c.strategy,
                             chunk_id=c.id,
+                            metadata=chunk_meta,
                         )
                     )
 

@@ -1,6 +1,7 @@
 """Deterministic resolution of benchmark ground truth against generated chunks."""
 
 import re
+from pathlib import Path
 
 from app.engine.runner.models import EvaluationQuery
 from app.schemas.benchmark import BenchmarkQuery, BenchmarkQuerySet, GroundTruthPassage
@@ -40,21 +41,28 @@ class GroundTruthChunkResolver:
     ) -> list[str]:
         """Find all chunk IDs that contain or overlap with a source ground truth passage."""
         # 1. Filter candidate chunks belonging to the target source document
+        doc_identifier = passage.doc_id.strip()
         candidates: list[DocumentChunk] = []
         for c in chunks:
-            doc_identifier = passage.doc_id.strip()
             chunk_doc_id = c.doc_id.strip() if hasattr(c, "doc_id") else ""
             chunk_filename = str(c.metadata.get("filename", "")).strip()
+            chunk_stem = Path(chunk_filename).stem if chunk_filename else ""
+            doc_stem = Path(doc_identifier).stem if doc_identifier else ""
 
-            if (
+            if doc_identifier and (
                 (chunk_doc_id and chunk_doc_id == doc_identifier)
                 or (chunk_filename and chunk_filename == doc_identifier)
-                or (doc_identifier in c.chunk_id)
+                or (chunk_stem and chunk_stem == doc_identifier)
+                or (chunk_stem and doc_stem and chunk_stem == doc_stem)
             ):
                 candidates.append(c)
 
         if not candidates:
-            # Fall back to all chunks if document ID not matched directly
+            if doc_identifier:
+                raise UnresolvedPassageError(
+                    f"No chunks matched ground-truth doc_id '{doc_identifier}'."
+                )
+            # Only when doc_id is omitted (""), search all chunks so ambiguity can be detected
             candidates = chunks
 
         norm_snippet = cls.normalize_text(passage.text_snippet)

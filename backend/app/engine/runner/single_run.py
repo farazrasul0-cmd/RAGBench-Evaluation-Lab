@@ -153,8 +153,13 @@ class SingleRunExecutor:
 
                     dynamic_chunks: list[DocumentChunk] = []
                     for d in docs:
+                        doc_meta = dict(d.metadata_json or {})
+                        doc_meta.setdefault("filename", d.filename)
                         raw_doc = RawDocument.create(
-                            filename=d.filename, content=d.content, doc_id=d.id
+                            filename=d.filename,
+                            content=d.content,
+                            doc_id=d.id,
+                            metadata=doc_meta,
                         )
                         dynamic_chunks.extend(chunker.chunk(raw_doc))
 

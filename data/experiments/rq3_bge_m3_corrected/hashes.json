@@ -1,0 +1,8 @@
+{
+  "manifest.json": "4e3783058e374dd1e09cc2e4444eebd58305854e74e8d2da774870ddcc08d3da",
+  "per_query_traces.jsonl": "b99d77a7c21e9da74496e73945bedf5eb8f16dd9625c16f60a24c527b234cfea",
+  "raw_paired_observations.csv": "c2abe29b29d87f4177c1e3163ce7a33b0d2287108118adb9706d18160bee3d57",
+  "rq3_bge_m3_corrected.db": "e231b90f98b6584e70d630d1b3bec4c3891ed770c3a5748235c207a553bff7b3",
+  "statistical_summary.csv": "456d041fcb30665e5b03e27a343b8aff5d99b0da6a1ca368883e807cc8f25836",
+  "statistical_summary.json": "942ce3262ec83fd1aea721a33a004c4b9c2e1e5c3e76e156540b1adce692a8c5"
+}

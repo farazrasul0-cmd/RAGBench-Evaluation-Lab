@@ -1,0 +1,34 @@
+{
+  "bundle_version": "ragbench-replication-v2.0-corrected",
+  "runs": {
+    "dense_EN-EN": "cd296929-af09-49ee-9faa-c14a16521212",
+    "bm25_EN-EN": "c852f391-8095-428e-a3a5-bafce12ad450",
+    "hybrid_EN-EN": "eb7d55ff-31c8-4786-8a44-247c2cb88ea7",
+    "dense_BN-BN": "fb453e05-7006-4be9-83dd-5c74c407aa2a",
+    "bm25_BN-BN": "7328968f-4a3c-42aa-b19e-56c68e364808",
+    "hybrid_BN-BN": "2bfba762-29da-4c74-9dc4-23ba9d0ba54d",
+    "dense_EN-BN": "f7b6ecc5-dc6f-4a6c-957e-7ee4c9c0cdca",
+    "bm25_EN-BN": "24cdec26-3e41-4fee-8b46-47149443fcbb",
+    "hybrid_EN-BN": "d5176c10-798f-4b8d-9e54-ff69d1cb3d71",
+    "dense_BN-EN": "dcd0ff85-6eae-4422-a48b-21b2e0368c10",
+    "bm25_BN-EN": "02149b24-e32d-4d3e-8ed9-f32fa2ad02c8",
+    "hybrid_BN-EN": "3caf36b0-8328-441d-ad2b-f7037f383d16"
+  },
+  "embedding_configuration": {
+    "model_identifier": "BAAI/bge-m3",
+    "model_revision": "5617a9f61b028005a4858fdac845db406aefb181",
+    "embedding_dimension": 1024,
+    "normalize_embeddings": true,
+    "embedding_provider": "sentence_transformers",
+    "similarity_metric": "cosine",
+    "IS_MOCK": false
+  },
+  "chunking": {
+    "strategy": "fixed",
+    "chunk_size": 200,
+    "chunk_overlap": 20
+  },
+  "top_k": 5,
+  "rrf_k": 60,
+  "n_units": 25
+}

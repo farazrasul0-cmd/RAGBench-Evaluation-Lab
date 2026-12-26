@@ -147,6 +147,8 @@ def register_command(
                                         or p.get("text")
                                         or ""
                                     ),
+                                    start_char=p.get("start_char"),
+                                    end_char=p.get("end_char"),
                                     metadata={
                                         k: v
                                         for k, v in p.items()
@@ -160,6 +162,8 @@ def register_command(
                                             "text_snippet",
                                             "snippet",
                                             "text",
+                                            "start_char",
+                                            "end_char",
                                         )
                                     },
                                 )
@@ -260,6 +264,7 @@ def register_command(
             all_chunks: list[DocumentChunk] = []
 
             for raw_doc in parsed_docs:
+                raw_doc.metadata.setdefault("filename", raw_doc.filename)
                 chunks = chunker.chunk(raw_doc)
                 doc_chunk_map.append((raw_doc, chunks))
                 all_chunks.extend(chunks)
@@ -277,11 +282,8 @@ def register_command(
                 for b_q in benchmark_query_set.queries:
                     for passage in b_q.ground_truth_passages:
                         if passage.doc_id:
-                            matched_doc = (
-                                passage.doc_id in known_docs
-                                or any(passage.doc_id in kd for kd in known_docs)
-                                or any(kd in passage.doc_id for kd in known_docs)
-                            )
+                            doc_ref = passage.doc_id.strip()
+                            matched_doc = doc_ref in known_docs or Path(doc_ref).stem in known_docs
                             if not matched_doc and not allow_unresolved_passages:
                                 click.echo(
                                     f"Error: Passage in query '{b_q.query_id}' is UNRESOLVED. "
