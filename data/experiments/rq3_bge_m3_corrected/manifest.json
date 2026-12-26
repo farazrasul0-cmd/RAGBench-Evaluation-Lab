@@ -1,18 +1,18 @@
 {
   "bundle_version": "ragbench-replication-v2.0-corrected",
   "runs": {
-    "dense_EN-EN": "cd296929-af09-49ee-9faa-c14a16521212",
-    "bm25_EN-EN": "c852f391-8095-428e-a3a5-bafce12ad450",
-    "hybrid_EN-EN": "eb7d55ff-31c8-4786-8a44-247c2cb88ea7",
-    "dense_BN-BN": "fb453e05-7006-4be9-83dd-5c74c407aa2a",
-    "bm25_BN-BN": "7328968f-4a3c-42aa-b19e-56c68e364808",
-    "hybrid_BN-BN": "2bfba762-29da-4c74-9dc4-23ba9d0ba54d",
-    "dense_EN-BN": "f7b6ecc5-dc6f-4a6c-957e-7ee4c9c0cdca",
-    "bm25_EN-BN": "24cdec26-3e41-4fee-8b46-47149443fcbb",
-    "hybrid_EN-BN": "d5176c10-798f-4b8d-9e54-ff69d1cb3d71",
-    "dense_BN-EN": "dcd0ff85-6eae-4422-a48b-21b2e0368c10",
-    "bm25_BN-EN": "02149b24-e32d-4d3e-8ed9-f32fa2ad02c8",
-    "hybrid_BN-EN": "3caf36b0-8328-441d-ad2b-f7037f383d16"
+    "dense_EN-EN": "f28377e7-b9a8-4013-9165-ba5df17bb447",
+    "bm25_EN-EN": "a31da8ae-ad96-4abf-93c5-cf7b4a064fca",
+    "hybrid_EN-EN": "694df125-ee8b-4154-a34a-938ccd905b0d",
+    "dense_BN-BN": "ab60d416-5be0-46dc-bc2d-f3f4df3d2033",
+    "bm25_BN-BN": "6a5c9ec8-9fdb-4dab-a472-453e52c182db",
+    "hybrid_BN-BN": "ab74109e-6602-4033-b6d1-d749ce693bca",
+    "dense_EN-BN": "b0045307-07e9-4a6c-ab70-3f2089a6ccc5",
+    "bm25_EN-BN": "8474e3f1-2cdc-4bf0-91ea-1b3b18ab84a4",
+    "hybrid_EN-BN": "7a041326-205a-40c0-92d9-d7e6f93af6bc",
+    "dense_BN-EN": "4a5144c8-f7ca-4fbe-b640-04c95037143f",
+    "bm25_BN-EN": "6ddf458d-6f6e-489e-a282-0518f7b3a9a5",
+    "hybrid_BN-EN": "f441a34e-f39a-4086-8e86-2b4be9cdccea"
   },
   "embedding_configuration": {
     "model_identifier": "BAAI/bge-m3",

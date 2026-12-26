@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import rankdata
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT / "backend"))
@@ -57,6 +58,32 @@ MODALITIES: dict[str, str] = {
     "BN-EN": "eval_qa_bn_en.jsonl",
 }
 STRATEGIES = ["dense", "bm25", "hybrid"]
+
+
+def exact_wilcoxon_tied_p(diffs: list[float]) -> tuple[int, float, float]:
+    """Exact two-sided Wilcoxon signed-rank p-value handling tied ranks via DP."""
+    nz = [d for d in diffs if abs(d) > 1e-12]
+    n_nz = len(nz)
+    if n_nz == 0:
+        return 0, 0.0, 1.0
+    nz_arr = np.asarray(nz, dtype=float)
+    ranks = rankdata(np.abs(nz_arr), method="average")
+    w_pos = float(np.sum(ranks[nz_arr > 0]))
+    w_neg = float(np.sum(ranks[nz_arr < 0]))
+    w_stat = min(w_pos, w_neg)
+    units = np.round(2.0 * ranks).astype(int)
+    target_low = int(round(2.0 * w_stat))
+    total_sum = int(np.sum(units))
+    dp: dict[int, int] = {0: 1}
+    for u in units:
+        ndp: dict[int, int] = defaultdict(int)
+        for s, cnt in dp.items():
+            ndp[s] += cnt
+            ndp[s + int(u)] += cnt
+        dp = ndp
+    tail = sum(cnt for s, cnt in dp.items() if s <= target_low or s >= total_sum - target_low)
+    p_exact = min(1.0, tail / float(2**n_nz))
+    return n_nz, w_stat, p_exact
 
 
 def sha256_file(path: Path) -> str:
@@ -338,8 +365,7 @@ def main() -> None:
                 )
                 t_val = float(rep.t_stat or 0.0)
                 t_p = student_t_two_tailed_p(abs(t_val), df=len(unit_ids) - 1) if rep.t_stat is not None else 1.0
-                w_val = float(rep.wilcoxon_w or 0.0)
-                w_p = float(rep.p_value if rep.p_value is not None else 1.0)
+                _, w_val, w_p = exact_wilcoxon_tied_p(rep.per_unit_penalty)
                 dz_val = float(rep.cohens_dz or 0.0)
                 comparisons.append(
                     {
@@ -413,23 +439,20 @@ def main() -> None:
             "hybrid_vs_dense",
             metric,
         )
-        raw_p = [
-            float(h1.p_value if h1.p_value is not None else 1.0),
-            float(h2.p_value if h2.p_value is not None else 1.0),
-            float(h3.p_value if h3.p_value is not None else 1.0),
-            float(h4.p_value if h4.p_value is not None else 1.0),
-        ]
+        exact_stats = [exact_wilcoxon_tied_p(r.per_unit_penalty) for r in [h1, h2, h3, h4]]
+        raw_p = [st[2] for st in exact_stats]
         adj_p = holm_bonferroni(raw_p)
         hyps = {}
-        for hid, rep, ap in zip(["H1", "H2", "H3", "H4"], [h1, h2, h3, h4], adj_p, strict=True):
+        for hid, rep, (n_nz, w_val, w_p), ap in zip(
+            ["H1", "H2", "H3", "H4"], [h1, h2, h3, h4], exact_stats, adj_p, strict=True
+        ):
             t_val = float(rep.t_stat or 0.0)
             t_p = student_t_two_tailed_p(abs(t_val), df=len(unit_ids) - 1) if rep.t_stat is not None else 1.0
-            w_val = float(rep.wilcoxon_w or 0.0)
-            w_p = float(rep.p_value if rep.p_value is not None else 1.0)
             dz_val = float(rep.cohens_dz or 0.0)
             supported = (ap < 0.05) and (rep.mean_penalty > 0)
             hyps[hid] = {
                 "metric": metric,
+                "n_nonzero": n_nz,
                 "mean_contrast": rep.mean_penalty,
                 "std_contrast": rep.std_penalty,
                 "ci_95": [rep.ci_95_lower, rep.ci_95_upper],

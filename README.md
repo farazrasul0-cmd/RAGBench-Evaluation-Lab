@@ -2,6 +2,8 @@
 
 **A reproducible framework for evaluating Retrieval-Augmented Generation pipelines through controlled retrieval experiments.**
 
+*Author note: Both **MD MAYENAZ RASUL FARAZ** (legal/academic name) and **Syed Faraz Zain** (nickname used in citation metadata) refer to the same author.*
+
 [![Release](https://img.shields.io/badge/release-v1.0.0-blue.svg)](https://github.com/farazrasul0-cmd/RAGBench-Evaluation-Lab)
 [![Python](https://img.shields.io/badge/python-3.12-3776AB.svg)](https://python.org)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -56,16 +58,16 @@ RAGBench-Evaluation-Lab
 
 In the controlled RQ3 study, RAGBench evaluates cross-lingual transfer between English and Bengali across $N=25$ matched bilingual information units (50 parallel documents, 100 queries, 12 factorial conditions) using `BAAI/bge-m3` (revision `5617a9f61b028005a4858fdac845db406aefb181`, 1024-d, cosine similarity, fixed `cl100k_base` 200/20 chunking, $K=5$, RRF $k=60$).
 
-> **Correction Note (`fix/p0-gold-label-isolation`):** Earlier artifacts under `data/experiments/g_multilingual_replication_bundle/` were affected by a ground-truth resolver fallback bug (P0) that inflated Bengali-target gold chunk sets across unrelated documents. The table below reports the **corrected** rerun (`data/experiments/rq3_bge_m3_corrected/`) on primary chunk-level `Recall@5` and post-hoc document-level `Doc-MRR@5` using two-sided Wilcoxon signed-rank tests with Holm-Bonferroni correction ($m=4$):
+> **Correction Note (`fix/p0-gold-label-isolation`):** Earlier result artifacts (`data/experiments/g_multilingual_replication_bundle/`, `data/experiments/g_multilingual_results.json`, `data/experiments/rq3_bge_m3_replication_bundle/`, `data/experiments/rq3_bge_m3_results.json`, and `data/experiments/exploratory_minilm/`) are **affected by the P0 gold-label contamination bug** and UTF-8 chunking defect, and should not be used. The table below reports the **corrected** rerun (`data/experiments/rq3_bge_m3_corrected/`) produced by `scripts/run_rq3_multilingual.py` (which invokes the framework's chunker, resolver, BM25, RRF, and statistics modules directly, rather than the full CLI ingestion pipeline) using exact two-sided Wilcoxon signed-rank tests (tied ranks handled exactly) with Holm-Bonferroni correction ($m=4$):
 
 | Hypothesis | Description | Metric | Mean $\bar{\Delta}$ | Cohen's $d_z$ | $p_{\text{Holm}}$ | Verdict |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **H1** | Dense cross-lingual penalty for EN $\to$ BN | `recall@5` (primary) | **+0.0400** | **+0.29** | `0.3458` | **Not Supported** |
-| **H2** | Dense cross-lingual penalty for BN $\to$ EN | `recall@5` (primary) | **-0.0600** | **-0.36** | `0.2978` | **Not Supported** |
-| **H3** | Hybrid RRF attenuates EN $\to$ BN penalty | `recall@5` (primary) | **-0.8200** | **-2.88** | `3.2e-5` | **Not Supported** (Hybrid exacerbates) |
-| **H4** | Hybrid RRF attenuates BN $\to$ EN penalty | `recall@5` (primary) | **-0.7800** | **-1.90** | `7.2e-5` | **Not Supported** (Hybrid exacerbates) |
-| **H1 (post hoc)** | Dense cross-lingual ranking penalty EN $\to$ BN | `doc_mrr@5` | **+0.5267** | **+8.45** | `1.2e-5` | **Supported** |
-| **H2 (post hoc)** | Dense cross-lingual ranking penalty BN $\to$ EN | `doc_mrr@5` | **+0.3400** | **+0.75** | `0.0037` | **Supported** |
+| **H1** | Dense cross-lingual penalty for EN $\to$ BN | `recall@5` (primary) | **+0.0400** | **+0.29** | `0.50` | **Not Supported** (only 2/25 units differ) |
+| **H2** | Dense cross-lingual penalty for BN $\to$ EN | `recall@5` (primary) | **-0.0600** | **-0.36** | `0.50` | **Not Supported** (only 3/25 units differ) |
+| **H3** | Hybrid RRF attenuates EN $\to$ BN penalty | `recall@5` (primary) | **-0.8200** | **-2.88** | `4.8e-7` | **Not Supported** (Hybrid exacerbates) |
+| **H4** | Hybrid RRF attenuates BN $\to$ EN penalty | `recall@5` (primary) | **-0.7800** | **-1.90** | `2.9e-6` | **Not Supported** (Hybrid exacerbates) |
+| **H1 (post hoc)** | Dense cross-lingual ranking penalty EN $\to$ BN | `doc_mrr@5` | **+0.5267** | **+8.45** | `2.4e-7` | **Supported** |
+| **H2 (post hoc)** | Dense cross-lingual ranking penalty BN $\to$ EN | `doc_mrr@5` | **+0.3400** | **+0.75** | `0.0032` | **Supported** |
 
 To reproduce the corrected RQ3 run and unit tests locally:
 
